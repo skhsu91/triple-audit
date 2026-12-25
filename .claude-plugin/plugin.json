@@ -1,7 +1,7 @@
 {
   "name": "triple-audit",
   "displayName": "Triple Audit",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Have three Claude models judge the same question separately, then let the strongest one on the topic make the final call where they disagree.",
   "author": {
     "name": "skhsu91",

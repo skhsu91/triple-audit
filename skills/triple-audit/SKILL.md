@@ -41,7 +41,7 @@ Leave out your own opinion, any earlier recommendation, what the person seems to
 New versions of Fable, Opus and Sonnet replace the old ones, and their scores change. Check this on every run, before you read any verdict:
 
 1. **Find the newest version of each model** on [Anthropic's models page](https://platform.claude.com/docs/en/models/overview). If you can't open it, use the IDs that the auditors report, and read only that line of their answers first.
-2. **Find scores for exactly these three versions,** for every topic this audit uses. Look in the table in step 6, and in `~/.claude/triple-audit/scores.json` if that file exists. If both fit, use the one with the newer date for each topic.
+2. **Find scores for exactly these three versions,** for every topic this audit uses. Look in the table in step 6, and in `triple-audit/scores.json` in the person's home folder if that file exists. If both fit, use the one with the newer date for each topic.
 3. **If a topic has no scores for these versions,** refresh them with the steps at the end of this skill. You can do that while the auditors work.
 
 ## 4. Run the three auditors
@@ -162,7 +162,7 @@ So expect most of the value to come from separate answers, checked facts and vis
 
 ## Refreshing the scores
 
-Do this when the check in step 3 says OUT OF DATE. Finish it before you read any verdict, and never choose a benchmark because of who voted what.
+Do this when step 3 finds a topic without scores for these versions. Finish it before you read any verdict, and never choose a benchmark because of who voted what.
 
 1. Open `scores.json` next to this file to see the benchmarks and sources for the topics this audit uses. If it is missing because only this file was installed, look for public tests that cover all three models and resemble the topic. Refresh those topics, or all of them if the person asks. `general` has no benchmarks of its own: it needs `facts`, `reasoning` and `business`.
 2. For each benchmark, look up all three models as they are now, as a percentage or Elo rating where higher is better, from the same source where you can and at the closest effort levels. The source links name the old versions. Try the same link with the new version number, and otherwise search for the benchmark's name with the new model names. A model that didn't change may have a newer score too.
@@ -173,7 +173,7 @@ Do this when the check in step 3 says OUT OF DATE. Finish it before you read any
    - `general` is the plain average of the results for `facts`, `reasoning` and `business`.
    - Raise e to each model's result, and scale the three numbers so that they add up to 100. Compare the unrounded weights when you apply the 4-point rule.
    - Test your calculation first: the bundled scores for `games` must give 34.1, 44.7 and 21.2, and those for `code` 31.1, 37.7 and 31.2.
-5. Save the scores in `~/.claude/triple-audit/scores.json`, in the same format as the bundled file, with the new model IDs, today's date, the pages you opened, and the weights of each topic. Later audits on this computer then use it, and an update of the skill doesn't erase it. If the file already has scores for the same three versions, keep its other topics. If it is for other versions, replace it. Topics without new scores are left to the person until someone refreshes them.
+5. Save the scores in `triple-audit/scores.json` in the person's home folder, in the same format as the bundled file, with the new model IDs, today's date, the pages you opened, and the weights of each topic. Later audits on this computer then use it, and an update of the skill doesn't erase it. If the file already has scores for the same three versions, keep its other topics. If it is for other versions, replace it. Topics without new scores are left to the person until someone refreshes them.
 6. In the report, list the new scores with their sources, because later audits will use them, and say which topics still have none.
 
 A new model often has few public scores in its first days, but the launch announcement usually has some. Use a score from there only if it covers all three current models, and say that the lab reported it. If there is nothing yet, the person decides every split, because nobody knows yet which model is strongest. The next audit tries again.

@@ -4,18 +4,9 @@ A Claude skill that asks three Claude models (Fable, Opus and Sonnet) the same q
 
 Use it for decisions that are costly to get wrong or hard to undo: deleting things, shipping a risky change, cutting a list, ranking options.
 
-## Install
+## Get it
 
-In Claude Code, run these two commands in a session:
-
-```
-/plugin marketplace add skhsu91/triple-audit
-/plugin install triple-audit@skhsu91-skills
-```
-
-To update later, run `claude plugin update triple-audit@skhsu91-skills` in your shell.
-
-Or copy the folder `skills/triple-audit` to `~/.claude/skills/`.
+Triple Audit is made for [Claude's plugin directory](https://claude.ai/directory). In Claude Code, you can also add it straight from this GitHub repository. [Anthropic's guide](https://code.claude.com/docs/en/plugins/install) shows how.
 
 It needs a recent Claude Code, or another app that can start subagents on a chosen model, and access to all three models. On some plans, Fable is billed as extra usage. See [Fable on your plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan).
 
@@ -25,7 +16,7 @@ Ask in plain words, and say what the decision is for:
 
 > Triple audit this list of files I plan to delete. I can't restore them afterward.
 
-Or run `/triple-audit:triple-audit`. If something important is missing, Claude asks before it starts.
+If something important is missing, Claude asks before it starts.
 
 ## How it works
 
@@ -41,7 +32,7 @@ Or run `/triple-audit:triple-audit`. If something important is missing, Claude a
 
 A table of weights shows which model is strongest on each topic. It covers 14 topics, such as code, facts, numbers, writing and security. The weights come from 33 public benchmarks with a score for each model, read on December 25, 2026. The [weights table](skills/triple-audit/SKILL.md#6-find-who-makes-the-final-call) and the [scores with their sources](skills/triple-audit/scores.json) are in this repository.
 
-When a new Fable, Opus or Sonnet comes out, Claude looks up new scores on the web and saves them in `~/.claude/triple-audit/scores.json` on your computer. If the new model scores highest on a topic, it makes the final calls there from then on. Old scores are never used for a new version. Until new scores exist, you decide whenever the three disagree.
+When a new Fable, Opus or Sonnet comes out, Claude looks up new scores on the web and saves them on your computer, in `triple-audit/scores.json` in your home folder. If the new model scores highest on a topic, it makes the final calls there from then on. Old scores are never used for a new version. Until new scores exist, you decide whenever the three disagree.
 
 ## Limits
 
@@ -56,7 +47,7 @@ The skill has no server and collects nothing. It never sends anything to the aut
 
 **What can leave your session:** web searches and page requests, made with Claude's own web tools. They go to Anthropic's models page, to the public benchmark sites linked in the [scores file](skills/triple-audit/scores.json), and to public pages that help check a fact. A search can contain words from your question.
 
-**What it stores:** benchmark scores in `~/.claude/triple-audit/scores.json`, and the brief and the votes in a temporary folder. Both stay on the computer that runs the session.
+**What it stores:** benchmark scores in `triple-audit/scores.json` in your home folder, and the brief and the votes in a temporary folder. Both stay on the computer that runs the session.
 
 **What the auditors can see:** the material you give them. They usually also load your personal, project and local instruction files, and may receive other background from the session. The brief tells them to keep private details out of searches, to change nothing, and to ignore and report any background. Those are instructions, not technical blocks.
 
