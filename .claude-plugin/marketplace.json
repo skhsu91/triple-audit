@@ -6,7 +6,7 @@
     {
       "name": "triple-audit",
       "source": "./",
-      "description": "Three Claude models judge the same question separately, and their votes are combined with topic-matched benchmark weights."
+      "description": "Three Claude models judge the same question separately, and the strongest one on the topic makes the final call where they disagree."
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "name": "triple-audit",
   "displayName": "Triple Audit",
-  "version": "1.1.0",
-  "description": "Have three Claude models judge the same question separately, then combine their votes with weights from benchmarks that match the topic.",
+  "version": "2.0.0",
+  "description": "Have three Claude models judge the same question separately, then let the strongest one on the topic make the final call where they disagree.",
   "author": {
     "name": "skhsu91",
     "url": "https://github.com/skhsu91"

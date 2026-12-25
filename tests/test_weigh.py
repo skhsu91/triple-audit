@@ -41,19 +41,77 @@ class Weigh(unittest.TestCase):
         table = self.run_script("--table").split("\n\n", 1)[1].strip()
         self.assertIn(table, pathlib.Path(SKILL, "SKILL.md").read_text())
 
-    def test_results(self):
+    def test_first_run(self):
         out = self.count({"all": votes("A", "A", "A"), "split": votes("A", "B", "C"), "opus alone": votes("A", "B", "A"),
                           "fable alone": votes("B", "A", "A"), "fact": votes("NEEDS FACT", "A", "A"),
-                          "none": votes(*["NEEDS FACT"] * 3), "one": votes(None, "A", None)})
-        for line in ("all: [UNANIMOUS]", "split: [SPLIT] B 1 vote, 38%", "opus alone: [STRONG DISSENT] A 2 votes",
-                     "fable alone: [MAJORITY, DISSENT] A 2 votes", "fact: OPEN, provisional: [TWO VOTES, AGREED]",
-                     "none: OPEN, no usable vote", "one: [ONE VOTE ONLY]"):
+                          "none": votes(*["NEEDS FACT"] * 3), "one": votes(None, "A", None),
+                          "agreed": votes("A", None, "A"), "facts": votes("A", "A", "B"),
+                          "taste": votes("A", "A", "B"), "taste split": votes("A", "B", "C")},
+                         item_topics={"facts": ["facts"], "taste": ["equal"], "taste split": ["equal"]})
+        for line in ("all: A [UNANIMOUS]", "split: ? [FINAL CALL NEEDED: opus]", "opus alone: ? [FINAL CALL NEEDED: opus]",
+                     "fable alone: ? [FINAL CALL NEEDED: opus]", "fact: ? [OPEN: a fact is missing]",
+                     "none: ? [OPEN: no usable vote]", "one: ? [OPEN: only one vote]",
+                     "agreed: A [TWO VOTES, AGREED]", "[FINAL CALL NEEDED: fable and opus]",
+                     "A [MAJORITY: no strongest model on this topic]", "? [PERSON DECIDES: no strongest model on this topic]"):
             self.assertIn(line, out)
 
-    def test_ranking_with_open_item(self):
-        out = self.count({"x": votes(90, 50, 70), "y": votes("NEEDS FACT", 80, 80)}, labels=[])
-        self.assertIn("1. y: weighted 80.0", out)
-        self.assertIn("OPEN, provisional", out)
+    def test_final_calls(self):
+        items = {k: votes("A", "B", "A") for k in ("holds", "moves", "unsure", "fact")}
+        final = {"holds": votes(None, "B", None), "moves": votes(None, "A", None),
+                 "unsure": {"opus": ["B", "low"]}, "fact": votes(None, "NEEDS FACT", None)}
+        out = self.count(items, final=final)
+        self.assertIn("holds: B [FINAL CALL by opus, against most votes] votes: fable A, opus B, sonnet A", out)
+        self.assertIn("moves: A [FINAL CALL by opus (opus changed from the first vote)]", out)
+        self.assertIn("unsure: B [FINAL CALL by opus, against most votes, LOW CONFIDENCE]", out)
+        self.assertIn("fact: ? [OPEN: the final call needs a fact]", out)
+
+    def test_two_deciders(self):
+        items = {k: votes("A", "B", "B") for k in ("same", "differ", "half")}
+        final = {"same": votes("B", "B", None), "differ": votes("A", "B", None), "half": votes("A", None, None)}
+        out = self.count(items, topics=["facts"], final=final)
+        self.assertIn("same: B [FINAL CALL by fable and opus (fable changed from the first vote)]", out)
+        self.assertIn("differ: ? [PERSON DECIDES: fable says A, opus says B]", out)
+        self.assertIn("half: ? [FINAL CALL NEEDED: opus]", out)
+
+    def test_missing_decider(self):
+        self.assertIn("[FINAL CALL NEEDED: fable and sonnet]", self.count({"x": votes("A", None, "B")}))
+
+    def test_conflicting_changes(self):
+        items = {"x": votes("A", "A", "A")}
+        self.assertIn("x: ? [FINAL CALL NEEDED: opus]", self.count(items, conflict=["x"]))
+        self.assertIn("x: ? [PERSON DECIDES", self.count(items, conflict=["x"], topics=["equal"]))
+
+    def test_persons_own_rule(self):
+        items = {"x": votes("A", "B", "A")}
+        for topic in ("facts", "equal"):
+            self.assertIn("x: ? [FINAL CALL NEEDED: opus]", self.count(items, topics=[topic], decider=["opus"]))
+
+    def test_split_of_two_votes_without_strongest(self):
+        self.assertIn("x: ? [PERSON DECIDES", self.count({"x": votes("A", "B", None)}, topics=["equal"]))
+
+    def test_ranking(self):
+        items = {"a": votes(90, 72, 90), "b": votes(75, 80, 75), "open": votes("NEEDS FACT", 99, 99)}
+        out = self.count(items, labels=[])
+        self.assertIn("FINAL CALL NEEDED: opus to score the whole list again", out)
+        self.assertIn("open: OPEN, no place yet", out)
+        out = self.count(items, labels=[], final={"a": votes(None, 70, None), "b": votes(None, 82, None)})
+        self.assertIn("order: FINAL CALL by opus", out)
+        self.assertIn("1. b: 82.0 (fable 75, opus 80, sonnet 75; weighted average 76.9)", out)
+        self.assertIn("2. a: 70.0", out)
+        self.assertIn("no final score yet: b", self.count(items, labels=[], final={"a": votes(None, 70, None)}))
+
+    def test_ranking_same_order_and_ties(self):
+        out = self.count({"a": votes(90, 60, 70), "b": votes(80, 50, 60), "c": votes(80, 50, 60)}, labels=[])
+        self.assertIn("order: all auditors give the same order", out)
+        self.assertIn("2. b:", out)
+        self.assertIn("2. c:", out)
+
+    def test_ranking_far_apart(self):
+        items = {"a": votes(90, 20, 20), "b": votes(50, 50, 50)}
+        out = self.count(items, labels=[], topics=["equal"])
+        self.assertIn("a: 43.3 (fable 90, opus 20, sonnet 20; PERSON DECIDES its place", out)
+        out = self.count(items, labels=[], topics=["facts"], final={"a": votes(90, 20, None), "b": votes(50, 50, None)})
+        self.assertIn("a: 55.0 (fable 90, opus 20, sonnet 20; weighted average 47.2; PERSON DECIDES its place", out)
 
     def test_blend_gives_each_topic_half(self):
         self.assertIn("fable 34 / opus 37 / sonnet 28", self.count({"x": votes("A", "A", "A")}, topics=["general", "code"]))
@@ -65,6 +123,13 @@ class Weigh(unittest.TestCase):
         self.count({"x": votes(800, 1, 1)}, ok=False, labels=[])
         self.count({"x": votes("A", "A", "A")}, ok=False, topics=["cod"])
         self.count({"x": votes("A", "A", "A")}, ok=False, item_topics={"y": ["facts"]})
+        self.count({"x": votes("A", "A", "B")}, ok=False, final={"y": votes(None, "A", None)})
+        self.count({"x": votes("A", "A", "B")}, ok=False, final={"x": votes(None, "Z", None)})
+        self.count({"x": votes("A", "A", "B")}, ok=False, final={"x": votes("A", None, None)})
+        self.count({"x": votes("A", "A", "A")}, ok=False, final={"x": votes(None, "A", None)}, topics=["equal"])
+        self.count(["x"], ok=False)
+        self.count({"x": ["A"]}, ok=False)
+        self.count({"x": votes(1, 1, 1)}, ok=False, labels=[], item_topics={"x": ["facts"]})
 
     def test_new_version_never_uses_old_scores(self):
         self.assertIn("CURRENT", self.run_script("--check", *NOW.values()))
@@ -77,48 +142,66 @@ class Weigh(unittest.TestCase):
         new = copy.deepcopy(self.scores)
         new["models"] = NEXT
         new["topics"] = {"code": new["topics"]["code"]}
-        self.assertIn("count as equal: facts", self.run_script("--save", self.write(new)))
+        self.assertIn("not refreshed: automation", self.run_script("--save", self.write(new)))
         self.assertIn("CURRENT: refreshed", self.run_script("--check", *NEXT.values()))
         self.assertIn("CURRENT: bundled", self.run_script("--check", *NOW.values()))
         self.assertIn("opus 38", self.count({"x": votes("A", "B", "C")}, models=NEXT))
-        self.assertIn("opus 33", self.count({"x": votes("A", "B", "C")}, models=NEXT, topics=["facts"]))
+        self.assertIn("NO SCORES on facts", self.count({"x": votes("A", "B", "C")}, models=NEXT, topics=["facts"]))
+        self.assertIn("OUT OF DATE: no scores for these versions on facts",
+                      self.run_script("--check", *NEXT.values(), "code", "facts"))
+        self.assertIn("OUT OF DATE: no scores for these versions on business, facts, reasoning",
+                      self.run_script("--check", *NEXT.values(), "general"))
         new["topics"] = {"facts": self.scores["topics"]["facts"]}
         self.run_script("--save", self.write(new))
         self.assertIn("opus 38", self.count({"x": votes("A", "B", "C")}, models=NEXT))
         self.assertIn("opus 39", self.count({"x": votes("A", "B", "C")}, models=NEXT, topics=["facts"]))
 
-    def far_ahead(self, topic="code"):
+    def far_ahead(self):
         new = copy.deepcopy(self.scores)
         new["models"] = {**NOW, "fable": "claude-fable-6"}
-        new["topics"] = {topic: new["topics"][topic]}
-        for b in new["topics"][topic]["benchmarks"].values():
+        new["topics"] = {"code": new["topics"]["code"]}
+        for b in new["topics"]["code"]["benchmarks"].values():
             b.update(scale="percent", scores={"fable": 90, "opus": 70, "sonnet": 70})
         self.run_script("--save", self.write(new))
         return new["models"]
 
-    def test_much_stronger_model_outvotes_two(self):
+    def test_new_leader_takes_over(self):
         models = self.far_ahead()
-        out = self.count({"alone": votes("A", "B", "B"), "against": votes("A", "B", "A")}, models=models)
-        self.assertIn("alone: [STRONGEST MODEL OUTVOTES TWO] A 1 vote, 66%", out)
-        self.assertIn("against: [MAJORITY, DISSENT] A 2 votes", out)
-        unsure = {"fable": ["A", "low"], "opus": ["B", "high"], "sonnet": ["B", "high"]}
-        self.assertIn("x: [STRONG DISSENT] B 2 votes", self.count({"x": unsure}, models=models))
+        items = {"x": votes("A", "B", "B")}
+        self.assertIn("x: ? [FINAL CALL NEEDED: fable]", self.count(items, models=models))
+        out = self.count(items, models=models, final={"x": votes("A", None, None)})
+        self.assertIn("x: A [FINAL CALL by fable, against most votes]", out)
 
-    def test_one_thin_benchmark_is_not_enough(self):
-        out = self.count({"x": votes("A", "B", "B")}, models=self.far_ahead("security"), topics=["security"])
-        self.assertIn("x: [STRONG DISSENT] B 2 votes", out)
-
-    def test_new_model_without_scores(self):
-        out = self.count({"new": votes("A", "B", "B"), "old": votes("B", "B", "A")},
+    def test_without_scores_the_person_decides(self):
+        out = self.count({"new": votes("A", "B", "B"), "old": votes("B", "B", "A"), "all": votes("A", "A", "A")},
                          models={**NOW, "fable": "claude-fable-6"})
-        self.assertIn("new: [MAJORITY, DISSENT FROM A NEWER MODEL WITHOUT SCORES] B 2 votes", out)
-        self.assertIn("old: [MAJORITY, DISSENT] B 2 votes", out)
+        self.assertIn("new: ? [PERSON DECIDES: scores are missing", out)
+        self.assertIn("old: ? [PERSON DECIDES: scores are missing", out)
+        self.assertIn("all: A [UNANIMOUS]", out)
+
+    def test_partial_refresh_keeps_other_topics(self):
+        new = copy.deepcopy(self.scores)
+        new["topics"] = {"code": new["topics"]["code"]}
+        self.run_script("--save", self.write(new))
+        self.assertIn("facts: fable 39 / opus 39", self.count({"x": votes("A", "A", "A")}, topics=["facts"]))
+        self.run_script("--table")
+
+    def test_unreadable_saved_file_is_ignored(self):
+        path = pathlib.Path(self.home, ".claude", "triple-audit", "scores.json")
+        path.parent.mkdir(parents=True)
+        path.write_text("{")
+        out = self.run_script("--check", *NOW.values())
+        self.assertIn("ignoring", out)
+        self.assertIn("CURRENT: bundled", out)
 
     def test_bad_refresh_is_refused(self):
         for change in ({"fable": None}, {"fable": 640}):
             new = copy.deepcopy(self.scores)
             new["topics"]["code"]["benchmarks"]["ProgramBench"]["scores"].update(change)
             self.assertIn("not saved", self.run_script("--save", self.write(new), ok=False))
+        for topics in ({}, {"coding": self.scores["topics"]["code"]},
+                       {"code": {"benchmarks": self.scores["topics"]["code"]["benchmarks"]}}):
+            self.run_script("--save", self.write({**self.scores, "topics": topics}), ok=False)
         self.assertFalse(os.path.exists(os.path.join(self.home, ".claude")))
 
 
