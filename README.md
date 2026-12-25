@@ -52,9 +52,19 @@ When a new Fable, Opus or Sonnet comes out, Claude looks up new scores on the we
 
 ## Privacy
 
-The skill has no server and collects nothing. The auditors run in your own Claude session and may search the web. They usually also load your personal, project and local instruction files, and may receive other background from the session. The brief tells them to keep private details out of searches, to change nothing, and to ignore and report any background. Those are instructions, not technical blocks.
+The skill has no server and collects nothing. It never sends anything to the author. The auditors run in your own Claude session.
+
+**What can leave your session:** web searches and page requests, made with Claude's own web tools. They go to Anthropic's models page, to the public benchmark sites linked in the [scores file](skills/triple-audit/scores.json), and to public pages that help check a fact. A search can contain words from your question.
+
+**What it stores:** benchmark scores in `~/.claude/triple-audit/scores.json`, and the brief and the votes in a temporary folder. Both stay on the computer that runs the session.
+
+**What the auditors can see:** the material you give them. They usually also load your personal, project and local instruction files, and may receive other background from the session. The brief tells them to keep private details out of searches, to change nothing, and to ignore and report any background. Those are instructions, not technical blocks.
 
 This is an independent project, not made or endorsed by Anthropic. Benchmark scores belong to their publishers.
+
+## Support
+
+Report a problem or ask a question in [GitHub issues](https://github.com/skhsu91/triple-audit/issues).
 
 ## License
 
