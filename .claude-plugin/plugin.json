@@ -1,7 +1,7 @@
 {
   "name": "triple-audit",
   "displayName": "Triple Audit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Have three Claude models judge the same question separately, then combine their votes with weights from benchmarks that match the topic.",
   "author": {
     "name": "skhsu91",

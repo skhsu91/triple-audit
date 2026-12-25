@@ -84,7 +84,7 @@ A model gets more weight on topics where it scores higher on benchmarks for that
 
 **Two topics:** list both, and the script blends them equally. **No fitting topic:** use `general`. **Predictions about markets or people:** no published test covers all three models, so use `equal` and say so. **Pure taste** (which look or wording someone likes): use `equal`, show the options and let the person pick.
 
-**How a weight is made:** each score becomes odds, which is score / (100 - score) for a percentage and 10^(rating / 400) for an Elo rating. The script averages the odds over the topic's benchmarks (geometric mean) and scales the three results to 100. Three limits keep thin evidence from deciding too much: percentages are held between 5 and 95, a topic with fewer than three benchmarks counts each missing one as "no difference", and no model gets more than 50. A weight is a rule of thumb, not a chance of being right.
+**How a weight is made:** each score becomes odds, which is score / (100 - score) for a percentage and 10^(rating / 400) for an Elo rating. The script averages the odds over the topic's benchmarks (geometric mean) and scales the three results to 100. Two limits keep thin evidence from deciding too much: percentages are held between 5 and 95, and a topic with fewer than three benchmarks counts each missing one as "no difference". A weight is a rule of thumb, not a chance of being right.
 
 Save the votes as JSON in the temporary folder and run the script on them, so the arithmetic isn't done by hand:
 
@@ -111,9 +111,13 @@ If the `scripts` folder is missing because only this file was installed, use the
 
 ## 7. Decide each item
 
+The side with more weight wins. Two models usually have more than one, but a model with more than half the weight on the topic outvotes the other two.
+
 - **Unanimous:** that is the decision. Still name any weak point, because the three models can share a mistake.
 - **Majority with a dissent:** the majority is the decision, unless step 5 settled it the other way. Always show the dissent and its reason.
-- **Strong dissent** (the one model against two has the highest weight on this topic, or shares it): look again at the evidence on both sides, starting with the dissenter's. The dissent wins if its evidence is better. If the evidence is equal, the majority stands. Mark it as a close call either way.
+- **Strongest model outvotes two** (the one model has more than half the weight): its verdict is the decision, unless the other two show checked evidence that it is wrong. Mark it as a close call and show both sides. The script doesn't apply this when that model's own confidence is low.
+- **Strong dissent** (the one model against two has the highest weight on this topic, or shares it, but not more than half): look again at the evidence on both sides, starting with the dissenter's. The dissent wins if its evidence is better. If the evidence is equal, the majority stands. Mark it as a close call either way.
+- **Dissent from a newer model without scores:** don't let the majority win by default, because the new model may be stronger than both. Compare the evidence. If it doesn't settle the item, show both sides and leave the choice to the person.
 - **Only two votes:** if they agree, that is the decision, marked "two votes". If they differ, treat it as a split. **Only one vote:** no decision. Report it as one model's opinion.
 - **Split** (no option has two votes): compare the evidence behind each option. If one is clearly better supported, pick it. If not, the option with the most weight wins. If its lead is under 5 points, take the option that can be undone, or else leave the choice to the person. Mark it as a close call.
 - **Low confidence:** say that the winning side was unsure.
@@ -135,7 +139,7 @@ The result is a recommendation. If acting on it deletes, sends, publishes or spe
 
 ## What the weights can and can't do
 
-- Two models that agree always outvote the third, because votes are counted before weights. The weights settle splits, order rankings, and show which lone dissents deserve a second look.
+- With the scores in this file, no model has more than half the weight on any single topic, so two models that agree still win, and the weights settle splits, order rankings and flag strong dissents. If a new version pulls far ahead, it can outvote the other two. For example, 90% on a topic's benchmarks against 70% for both others gives it 66 of 100.
 - Evidence that weighting beats a plain vote is thin, and a panel doesn't always beat one good model. In [a study of nine AI judges](https://arxiv.org/pdf/2605.29800), weighting by accuracy added 0.2 points over a plain majority on one test and nothing on three others. The best single judge matched or beat the whole panel, and the nine were worth about two independent votes, because they tend to miss the same items. Those judges only labelled test items. They didn't check facts or show dissent, as this skill does, and nobody has measured how much that helps.
 - A benchmark is a stand-in for the question, not the question itself. The match is fair for code, facts and numbers. It is thin for writing, design, rules, games, security, health and long material, which rest on one or two tests each.
 - The benchmarks are public tests that cover all three models and resemble the topic. Another fair choice would move some weights by several points, and many scores come from different effort settings, so small gaps mean little.
@@ -154,4 +158,4 @@ Do this when the check in step 3 says OUT OF DATE. Finish it before you read any
 5. Run the script with `--save new-scores.json`. It checks the file and keeps it in `~/.claude/triple-audit/scores.json`, so later audits on this computer use it and an update of the skill doesn't erase it. Topics without new scores count as equal until someone refreshes them.
 6. In the report, list the new scores with their sources, and say which topics are still equal.
 
-A new model often has few public scores in its first days. Then use equal weights, say so, and try again at the next audit.
+A new model often has few public scores in its first days, but the launch announcement usually has some. Use a score from there only if it covers all three current models, and say that the lab reported it. If there is nothing yet, every vote counts the same, a lone dissent from the new model goes to the evidence or the person (step 7), and the next audit tries again.

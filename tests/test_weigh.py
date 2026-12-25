@@ -87,6 +87,33 @@ class Weigh(unittest.TestCase):
         self.assertIn("opus 38", self.count({"x": votes("A", "B", "C")}, models=NEXT))
         self.assertIn("opus 39", self.count({"x": votes("A", "B", "C")}, models=NEXT, topics=["facts"]))
 
+    def far_ahead(self, topic="code"):
+        new = copy.deepcopy(self.scores)
+        new["models"] = {**NOW, "fable": "claude-fable-6"}
+        new["topics"] = {topic: new["topics"][topic]}
+        for b in new["topics"][topic]["benchmarks"].values():
+            b.update(scale="percent", scores={"fable": 90, "opus": 70, "sonnet": 70})
+        self.run_script("--save", self.write(new))
+        return new["models"]
+
+    def test_much_stronger_model_outvotes_two(self):
+        models = self.far_ahead()
+        out = self.count({"alone": votes("A", "B", "B"), "against": votes("A", "B", "A")}, models=models)
+        self.assertIn("alone: [STRONGEST MODEL OUTVOTES TWO] A 1 vote, 66%", out)
+        self.assertIn("against: [MAJORITY, DISSENT] A 2 votes", out)
+        unsure = {"fable": ["A", "low"], "opus": ["B", "high"], "sonnet": ["B", "high"]}
+        self.assertIn("x: [STRONG DISSENT] B 2 votes", self.count({"x": unsure}, models=models))
+
+    def test_one_thin_benchmark_is_not_enough(self):
+        out = self.count({"x": votes("A", "B", "B")}, models=self.far_ahead("security"), topics=["security"])
+        self.assertIn("x: [STRONG DISSENT] B 2 votes", out)
+
+    def test_new_model_without_scores(self):
+        out = self.count({"new": votes("A", "B", "B"), "old": votes("B", "B", "A")},
+                         models={**NOW, "fable": "claude-fable-6"})
+        self.assertIn("new: [MAJORITY, DISSENT FROM A NEWER MODEL WITHOUT SCORES] B 2 votes", out)
+        self.assertIn("old: [MAJORITY, DISSENT] B 2 votes", out)
+
     def test_bad_refresh_is_refused(self):
         for change in ({"fable": None}, {"fable": 640}):
             new = copy.deepcopy(self.scores)

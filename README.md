@@ -40,11 +40,11 @@ Or run `/triple-audit:triple-audit`. If something important is missing, Claude a
 
 The weights cover 14 topics, such as code, facts, numbers, writing and security. They come from 33 public benchmarks with a score for each model, read on December 25, 2026. The [weights table](skills/triple-audit/SKILL.md#6-weigh-the-votes) and the [scores with their sources](skills/triple-audit/scripts/scores.json) are in this repository.
 
-When a new Fable, Opus or Sonnet comes out, Claude looks up new scores on the web and saves them in `~/.claude/triple-audit/scores.json` on your computer. Old scores are never used for a new version. Until new scores exist, every vote counts the same.
+When a new Fable, Opus or Sonnet comes out, Claude looks up new scores on the web and saves them in `~/.claude/triple-audit/scores.json` on your computer. Old scores are never used for a new version. Until new scores exist, every vote counts the same, but if the new model disagrees with the other two, the majority doesn't win by default.
 
 ## Limits
 
-- **Two models that agree always outvote the third.** The weights settle three-way splits, order rankings, and flag strong dissents for a second look.
+- **One model can outvote two, but only with more than half the weight on the topic.** With today's scores, no model has that on any single topic, so the weights settle three-way splits, order rankings, and flag strong dissents. A new version that pulls far ahead would get it.
 - **Weighting may not help much.** In [a study of nine AI judges](https://arxiv.org/pdf/2605.29800), accuracy weights beat a plain majority by 0.2 points on one test and by nothing on three others, and the best single judge matched or beat the whole panel. Expect the value to come from separate answers, checked facts and visible dissent.
 - **Agreement isn't proof.** All three models come from one company and can share the same mistake.
 - **It uses at least three times the tokens of one audit.** Skip it for small or easily reversed choices.

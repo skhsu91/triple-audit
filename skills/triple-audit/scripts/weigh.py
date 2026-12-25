@@ -97,6 +97,13 @@ def pick(models):
     return next(((s, kind) for s, kind in available() if versions(s["models"]) == want), (None, None))
 
 
+def newer_than_scores(models):
+    """The models that are newer than any version we have scores for."""
+    number = lambda v: [int(x) for x in v.split(".")]
+    known = [versions(s["models"]) for s, _ in available()]
+    return [t for t, v in versions(models).items() if number(v) > max(number(k[t]) for k in known)]
+
+
 def mean(rows):
     return [sum(r[i] for r in rows) / len(rows) for i in range(3)]
 
@@ -120,11 +127,7 @@ def topic_odds(scores, topic):
 def weights(scores, topics):
     avg = mean([mean([topic_odds(scores, t) for t in BLENDS.get(name, [name])]) for name in topics])
     odds = [math.exp(x - max(avg)) for x in avg]
-    share = [100 * x / sum(odds) for x in odds]
-    top = share.index(max(share))
-    if share[top] > 50:
-        share = [50 if i == top else 50 * x / (100 - share[top]) for i, x in enumerate(share)]
-    return dict(zip(TIERS, share))
+    return dict(zip(TIERS, [100 * x / sum(odds) for x in odds]))
 
 
 def show(w):
@@ -183,10 +186,12 @@ def count(path):
         if key not in data:
             sys.exit(f'{path}: "{key}" is missing')
     scores, kind = pick(data["models"])
+    unscored = []
     if scores:
         print(f"{kind} scores, read {scores['read']}")
     else:
         print("NO SCORES FOR THESE MODEL VERSIONS: every vote counts the same. Refresh the scores to use weights.")
+        unscored = newer_than_scores(data["models"])
         scores = {"topics": {}}
     known = topic_names(load(BUNDLED)) + list(scores["topics"])
     item_topics = data.get("item_topics", {})
@@ -227,7 +232,11 @@ def count(path):
         for m, (label, _) in votes.items():
             backers.setdefault(label, []).append(m)
         share = {k: 100 * sum(W[m] for m in ms) / total for k, ms in backers.items()}
-        top = max(share, key=lambda k: (len(backers[k]), share[k]))
+        # The side with more weight wins, so one model beats two only with more than half the weight.
+        # A lone model that is unsure of itself never does.
+        unsure = [k for k in share if len(votes) == 3 and len(share) == 2 and len(backers[k]) == 1
+                  and votes[backers[k][0]][1] == "low"]
+        top = max(share, key=lambda k: (k not in unsure, round(share[k], 6), len(backers[k])))
         n = len(backers[top])
         if len(votes) == 1:
             result = "ONE VOTE ONLY"
@@ -236,12 +245,17 @@ def count(path):
         elif n == 2:
             lone = next(m for m in votes if m not in backers[top])
             strongest = W[lone] >= max(W.values()) - 1e-9 and max(W.values()) - min(W.values()) > 1
-            result = "STRONG DISSENT" if strongest else "MAJORITY, DISSENT"
+            if lone in unscored:
+                result = "MAJORITY, DISSENT FROM A NEWER MODEL WITHOUT SCORES"
+            else:
+                result = "STRONG DISSENT" if strongest else "MAJORITY, DISSENT"
+        elif len(share) == 2 and len(votes) == 3:
+            result = "STRONGEST MODEL OUTVOTES TWO"
         else:
             result = "SPLIT"
         if all(votes[m][1] == "low" for m in backers[top]):
             result += ", LOW CONFIDENCE"
-        order = sorted(share, key=lambda k: (-len(backers[k]), -share[k]))
+        order = sorted(share, key=lambda k: (k != top, -share[k]))
         print(f"{name}: {note}[{result}] " + "; ".join(
             f"{k} {len(backers[k])} vote{'s' * (len(backers[k]) > 1)}, {share[k]:.0f}% of the weight" for k in order))
     if ranking:
