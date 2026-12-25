@@ -1,0 +1,21 @@
+{
+  "name": "triple-audit",
+  "displayName": "Triple Audit",
+  "version": "1.0.0",
+  "description": "Have three Claude models judge the same question separately, then combine their votes with weights from benchmarks that match the topic.",
+  "author": {
+    "name": "skhsu91",
+    "url": "https://github.com/skhsu91"
+  },
+  "homepage": "https://github.com/skhsu91/triple-audit",
+  "repository": "https://github.com/skhsu91/triple-audit",
+  "license": "MIT",
+  "keywords": [
+    "audit",
+    "review",
+    "second-opinion",
+    "multi-model",
+    "decision"
+  ],
+  "icon": "./assets/icon.png"
+}

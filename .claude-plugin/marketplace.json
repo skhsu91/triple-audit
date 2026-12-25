@@ -1,0 +1,12 @@
+{
+  "name": "skhsu91-skills",
+  "description": "Claude skills by skhsu91",
+  "owner": { "name": "skhsu91" },
+  "plugins": [
+    {
+      "name": "triple-audit",
+      "source": "./",
+      "description": "Three Claude models judge the same question separately, and their votes are combined with topic-matched benchmark weights."
+    }
+  ]
+}

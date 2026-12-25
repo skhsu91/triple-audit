@@ -1,0 +1,548 @@
+{
+ "read": "2026-12-25",
+ "models": {
+  "fable": "claude-fable-5-2",
+  "opus": "claude-opus-5-6",
+  "sonnet": "claude-sonnet-5-6"
+ },
+ "topics": {
+  "facts": {
+   "use_for": "checking claims, research, \"is this still true?\"",
+   "benchmarks": {
+    "SimpleQA Verified": {
+     "measures": "recalling facts",
+     "scores": {
+      "fable": 94.0,
+      "opus": 89.1,
+      "sonnet": 72.4
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "AA-Omniscience accuracy": {
+     "measures": "knowledge questions answered correctly",
+     "scores": {
+      "fable": 78.0,
+      "opus": 76.1,
+      "sonnet": 71.1
+     },
+     "scale": "percent",
+     "effort": "xhigh",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "AA-Omniscience non-hallucination": {
+     "measures": "not making up an answer",
+     "scores": {
+      "fable": 39.6,
+      "opus": 63.9,
+      "sonnet": 61.1
+     },
+     "scale": "percent",
+     "effort": "xhigh",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "LiveBench Research": {
+     "measures": "research tasks",
+     "scores": {
+      "fable": 94.5,
+      "opus": 93.4,
+      "sonnet": 86.3
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    }
+   }
+  },
+  "reasoning": {
+   "use_for": "logic, plans, trade-offs, finding flaws in an argument",
+   "benchmarks": {
+    "HLE-Diamond": {
+     "measures": "hard expert questions",
+     "scores": {
+      "fable": 73.8,
+      "opus": 73.4,
+      "sonnet": 60.5
+     },
+     "scale": "percent",
+     "effort": "high",
+     "sources": [
+      "https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-fable-5-2",
+      "https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-claude-fable-5-2"
+     ]
+    },
+    "FrontierPhysics": {
+     "measures": "long physics reasoning",
+     "scores": {
+      "fable": 26.3,
+      "opus": 24.4,
+      "sonnet": 20.7
+     },
+     "scale": "percent",
+     "effort": "high",
+     "sources": [
+      "https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-fable-5-2",
+      "https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-claude-fable-5-2"
+     ]
+    },
+    "LiveBench Reasoning": {
+     "measures": "logic problems",
+     "scores": {
+      "fable": 88.8,
+      "opus": 92.1,
+      "sonnet": 89.2
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "SimpleBench": {
+     "measures": "common-sense trick questions",
+     "scores": {
+      "fable": 94.9,
+      "opus": 93.1,
+      "sonnet": 88.9
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://genmagic.co/benchmarks/simplebench"
+     ]
+    }
+   }
+  },
+  "code": {
+   "use_for": "writing, reviewing or fixing code, architecture, tests",
+   "benchmarks": {
+    "FrontierCode-AA": {
+     "measures": "coding tasks",
+     "scores": {
+      "fable": 49.1,
+      "opus": 53.2,
+      "sonnet": 52.4
+     },
+     "scale": "percent",
+     "effort": "high",
+     "sources": [
+      "https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-fable-5-2",
+      "https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-claude-fable-5-2"
+     ]
+    },
+    "Terminal-Bench 4.1": {
+     "measures": "command-line tasks",
+     "scores": {
+      "fable": 60.1,
+      "opus": 67.7,
+      "sonnet": 57.1
+     },
+     "scale": "percent",
+     "effort": "high",
+     "sources": [
+      "https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-fable-5-2",
+      "https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-claude-fable-5-2"
+     ]
+    },
+    "LiveBench Coding": {
+     "measures": "coding problems",
+     "scores": {
+      "fable": 79.2,
+      "opus": 88.5,
+      "sonnet": 88.1
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "Vibe Code Bench v1.1.1": {
+     "measures": "building apps from a description",
+     "scores": {
+      "fable": 83.5,
+      "opus": 80.5,
+      "sonnet": 83.3
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "ProgramBench": {
+     "measures": "building whole programs",
+     "scores": {
+      "fable": 19.0,
+      "opus": 22.0,
+      "sonnet": 17.0
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "SWE-bench Multimodal (Vals AI)": {
+     "measures": "fixing visual bugs",
+     "scores": {
+      "fable": 62.3,
+      "opus": 61.7,
+      "sonnet": 50.0
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    }
+   }
+  },
+  "automation": {
+   "use_for": "agent setups, scheduled jobs, multi-step processes",
+   "benchmarks": {
+    "AutomationBench-AA": {
+     "measures": "multi-step work automation",
+     "scores": {
+      "fable": 68.6,
+      "opus": 83.7,
+      "sonnet": 79.0
+     },
+     "scale": "percent",
+     "effort": "high",
+     "sources": [
+      "https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-fable-5-2",
+      "https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-claude-fable-5-2"
+     ]
+    },
+    "LiveBench Long Agentic": {
+     "measures": "long hands-on tasks",
+     "scores": {
+      "fable": 82.9,
+      "opus": 80.0,
+      "sonnet": 75.5
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "Terminal-Bench 4.1": {
+     "measures": "command-line tasks",
+     "scores": {
+      "fable": 60.1,
+      "opus": 67.7,
+      "sonnet": 57.1
+     },
+     "scale": "percent",
+     "effort": "high",
+     "sources": [
+      "https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-fable-5-2",
+      "https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-claude-fable-5-2"
+     ]
+    }
+   }
+  },
+  "business": {
+   "use_for": "priorities, strategy, reports, keep-or-cut decisions",
+   "benchmarks": {
+    "AA-Briefcase": {
+     "measures": "business work",
+     "scores": {
+      "fable": 1672,
+      "opus": 1677,
+      "sonnet": 1604
+     },
+     "scale": "elo",
+     "effort": "high",
+     "sources": [
+      "https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-fable-5-2",
+      "https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-claude-fable-5-2"
+     ]
+    },
+    "GDPval-AA v2.1": {
+     "measures": "real job tasks",
+     "scores": {
+      "fable": 1762,
+      "opus": 1720,
+      "sonnet": 1754
+     },
+     "scale": "elo",
+     "effort": "xhigh",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "GDP.pdf": {
+     "measures": "reading work documents",
+     "scores": {
+      "fable": 41.6,
+      "opus": 42.2,
+      "sonnet": 38.8
+     },
+     "scale": "percent",
+     "effort": "high",
+     "sources": [
+      "https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-fable-5-2",
+      "https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-claude-fable-5-2"
+     ]
+    }
+   }
+  },
+  "numbers": {
+   "use_for": "data, pricing, money, spreadsheets",
+   "benchmarks": {
+    "LiveBench Data Analysis": {
+     "measures": "working with data",
+     "scores": {
+      "fable": 81.5,
+      "opus": 84.9,
+      "sonnet": 75.7
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "Finance Agent v2.1": {
+     "measures": "financial research",
+     "scores": {
+      "fable": 69.5,
+      "opus": 67.9,
+      "sonnet": 65.0
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "Excel Modeling v1.1": {
+     "measures": "spreadsheet models",
+     "scores": {
+      "fable": 77.4,
+      "opus": 76.5,
+      "sonnet": 76.0
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    }
+   }
+  },
+  "writing": {
+   "use_for": "posts, emails, profiles, page copy",
+   "benchmarks": {
+    "Towards AI Writing": {
+     "measures": "video scripts",
+     "scores": {
+      "fable": 2129,
+      "opus": 2241,
+      "sonnet": 2165
+     },
+     "scale": "elo",
+     "effort": "high",
+     "sources": [
+      "https://benchmark.towardsai.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6.html",
+      "https://benchmark.towardsai.com/compare/claude-sonnet-5-6-vs-claude-fable-5-2.html"
+     ]
+    },
+    "Arena Creative Writing": {
+     "measures": "creative writing people prefer",
+     "scores": {
+      "fable": 1526,
+      "opus": 1504,
+      "sonnet": 1509
+     },
+     "scale": "elo",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-sonnet-5-6"
+     ]
+    }
+   }
+  },
+  "design": {
+   "use_for": "layouts, screens, visual work",
+   "benchmarks": {
+    "LiveBench Design": {
+     "measures": "design tasks",
+     "scores": {
+      "fable": 86.5,
+      "opus": 83.8,
+      "sonnet": 84.9
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "Design Arena Code": {
+     "measures": "page designs people prefer",
+     "scores": {
+      "fable": 1466,
+      "opus": 1539,
+      "sonnet": 1487
+     },
+     "scale": "elo",
+     "effort": "mixed",
+     "sources": [
+      "https://intelligence.ai/leaderboard/code/code"
+     ]
+    }
+   }
+  },
+  "rules": {
+   "use_for": "laws, terms, policies, platform rules",
+   "benchmarks": {
+    "Legal Research Bench v2": {
+     "measures": "legal research",
+     "scores": {
+      "fable": 50.5,
+      "opus": 58.6,
+      "sonnet": 51.9
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "Harvey LAB-AA v1.1": {
+     "measures": "legal work",
+     "scores": {
+      "fable": 3.9,
+      "opus": 7.2,
+      "sonnet": 6.1
+     },
+     "scale": "percent",
+     "effort": "xhigh",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    }
+   }
+  },
+  "games": {
+   "use_for": "game strategy, deck and puzzle choices",
+   "benchmarks": {
+    "Chess Puzzles": {
+     "measures": "chess tactics",
+     "scores": {
+      "fable": 79.0,
+      "opus": 80.0,
+      "sonnet": 57.0
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    },
+    "Mystery Game Puzzles": {
+     "measures": "puzzle games",
+     "scores": {
+      "fable": 90.0,
+      "opus": 98.0,
+      "sonnet": 86.0
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    }
+   }
+  },
+  "security": {
+   "use_for": "vulnerabilities, abuse, unsafe settings",
+   "benchmarks": {
+    "GDPx Cybersecurity": {
+     "measures": "security work",
+     "scores": {
+      "fable": 9.3,
+      "opus": 11.1,
+      "sonnet": 5.6
+     },
+     "scale": "percent",
+     "effort": "mixed",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    }
+   }
+  },
+  "health": {
+   "use_for": "medical and health questions",
+   "benchmarks": {
+    "HealthBench Professional (AA)": {
+     "measures": "health questions from professionals",
+     "scores": {
+      "fable": 68.1,
+      "opus": 73.0,
+      "sonnet": 73.3
+     },
+     "scale": "percent",
+     "effort": "xhigh",
+     "sources": [
+      "https://www.benchleader.com/compare/claude-fable-5-2-vs-claude-opus-5-6",
+      "https://www.benchleader.com/compare/claude-opus-5-6-vs-claude-sonnet-5-6"
+     ]
+    }
+   }
+  },
+  "long": {
+   "use_for": "very long material; add it as a second topic",
+   "benchmarks": {
+    "MLCR": {
+     "measures": "reasoning over long medical records",
+     "scores": {
+      "fable": 43.9,
+      "opus": 58.9,
+      "sonnet": 47.8
+     },
+     "scale": "percent",
+     "effort": "max",
+     "sources": [
+      "https://artificialanalysis.ai/evaluations/mlcr-aa"
+     ]
+    }
+   }
+  }
+ }
+}
