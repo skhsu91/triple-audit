@@ -1,7 +1,7 @@
 {
   "name": "triple-audit",
   "displayName": "Triple Audit",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Have three Claude models judge the same question separately, then let the strongest one on the topic make the final call where they disagree.",
   "author": {
     "name": "skhsu91",
@@ -17,5 +17,5 @@
     "multi-model",
     "decision"
   ],
-  "icon": "./assets/icon.png"
+  "icon": "./.claude-plugin/icon.png"
 }

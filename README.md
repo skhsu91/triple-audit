@@ -17,7 +17,7 @@ To update later, run `claude plugin update triple-audit@skhsu91-skills` in your 
 
 Or copy the folder `skills/triple-audit` to `~/.claude/skills/`.
 
-It needs a recent Claude Code, or another app that can start subagents on a chosen model, plus access to all three models and Python 3. On some plans, Fable is billed as extra usage. See [Fable on your plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan).
+It needs a recent Claude Code, or another app that can start subagents on a chosen model, and access to all three models. On some plans, Fable is billed as extra usage. See [Fable on your plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan).
 
 ## Use
 
@@ -39,7 +39,7 @@ Or run `/triple-audit:triple-audit`. If something important is missing, Claude a
 
 ## Who is strongest, and new models
 
-A table of weights shows which model is strongest on each topic. It covers 14 topics, such as code, facts, numbers, writing and security. The weights come from 33 public benchmarks with a score for each model, read on December 25, 2026. The [weights table](skills/triple-audit/SKILL.md#6-find-who-makes-the-final-call) and the [scores with their sources](skills/triple-audit/scripts/scores.json) are in this repository.
+A table of weights shows which model is strongest on each topic. It covers 14 topics, such as code, facts, numbers, writing and security. The weights come from 33 public benchmarks with a score for each model, read on December 25, 2026. The [weights table](skills/triple-audit/SKILL.md#6-find-who-makes-the-final-call) and the [scores with their sources](skills/triple-audit/scores.json) are in this repository.
 
 When a new Fable, Opus or Sonnet comes out, Claude looks up new scores on the web and saves them in `~/.claude/triple-audit/scores.json` on your computer. If the new model scores highest on a topic, it makes the final calls there from then on. Old scores are never used for a new version. Until new scores exist, you decide whenever the three disagree.
 
@@ -55,10 +55,6 @@ When a new Fable, Opus or Sonnet comes out, Claude looks up new scores on the we
 The skill has no server and collects nothing. The auditors run in your own Claude session and may search the web. They usually also load your personal, project and local instruction files, and may receive other background from the session. The brief tells them to keep private details out of searches, to change nothing, and to ignore and report any background. Those are instructions, not technical blocks.
 
 This is an independent project, not made or endorsed by Anthropic. Benchmark scores belong to their publishers.
-
-## Development
-
-Run `python3 tests/test_weigh.py` after a change to the script or the scores. It also checks that the table in `SKILL.md` matches them.
 
 ## License
 

@@ -21,7 +21,7 @@ Fill these in from the request, the conversation and the files it points to:
 4. **Limits:** rules, preferences and past decisions that a verdict must respect.
 5. **After the audit:** what will be done with the result, and whether that can be undone.
 6. **Topic:** one or two topics from the table in step 6 that fit the question. If items differ in kind, give each its own. Choose before the auditors start and don't change it after you see the votes, because the topic sets who makes the final call.
-7. **Who decides:** if the person or the project has a rule for this, such as one model having the final say, follow it instead of the "Decides" column in step 6, and enter it as `decider` in the JSON file.
+7. **Who decides:** if the person or the project has a rule for this, such as one model having the final say, follow it instead of the "Decides" column in step 6.
 
 If something is missing that you can't find and that could change a verdict, ask for it before you start the auditors: one message, only the missing points. If nothing is missing, start without asking. Write smaller gaps into the brief as assumptions.
 
@@ -41,8 +41,8 @@ Leave out your own opinion, any earlier recommendation, what the person seems to
 New versions of Fable, Opus and Sonnet replace the old ones, and their scores change. Check this on every run, before you read any verdict:
 
 1. **Find the newest version of each model** on [Anthropic's models page](https://platform.claude.com/docs/en/models/overview). If you can't open it, use the IDs that the auditors report, and read only that line of their answers first.
-2. **Compare them with the scores:** `python3 "${CLAUDE_SKILL_DIR}/scripts/weigh.py" --check FABLE_ID OPUS_ID SONNET_ID TOPIC ...` with every topic this audit uses. If `CLAUDE_SKILL_DIR` is empty, use the folder this file is in.
-3. **CURRENT:** go on. **OUT OF DATE:** refresh the scores with the steps at the end of this skill. You can do that while the auditors work.
+2. **Find scores for exactly these three versions,** for every topic this audit uses. Look in the table in step 6, and in `~/.claude/triple-audit/scores.json` if that file exists. If both fit, use the one with the newer date for each topic.
+3. **If a topic has no scores for these versions,** refresh them with the steps at the end of this skill. You can do that while the auditors work.
 
 ## 4. Run the three auditors
 
@@ -58,11 +58,11 @@ If an auditor skipped an item or used a label that isn't allowed, ask that model
 - When a verdict rests on a false claim, tell that auditor what you found and ask it again for that item. Do this once. If the new answer rests on the same false claim, leave the vote out and say so. A model whose vote is left out doesn't make the final call on that item.
 - Write down each fact you checked, with its proof. They go to the model that makes the final call.
 - When a verdict is NEEDS FACT, look for the fact. If you find it, give it to that auditor and ask for a verdict on that item. If it could change the others' verdicts too, ask them again as well. If only the person has it, the item stays open: show the other votes, and say what each answer would lead to.
-- When two or more auditors say CHANGE, compare the changes they ask for. If the changes conflict, list the item under `conflict` in the JSON file. It then goes to the final call, even when the labels match.
+- When two or more auditors say CHANGE, compare the changes they ask for. If the changes conflict, the item counts as a disagreement, even when the labels match.
 
 ## 6. Find who makes the final call
 
-The strongest model on the topic makes the final call. "Strongest" means the highest weight, and a weight comes from benchmarks that resemble the topic. Models less than 4 points behind the top count as equally strong. If two are, each of them makes a final call. If all three are, nobody does, and most votes win. These weights come from scores read on 2026-12-25. If the scores were refreshed, run the script with `--table` for the current ones.
+The strongest model on the topic makes the final call. "Strongest" means the highest weight, and a weight comes from benchmarks that resemble the topic. Models less than 4 points behind the top count as equally strong. If two are, each of them makes a final call. If all three are, nobody does, and most votes win. These weights come from scores read on 2026-12-25, for the versions named in the table. If step 3 pointed you to refreshed scores, use those weights and work out the "Decides" column from them.
 
 | Topic | Use it for | Fable 5.2 | Opus 5.6 | Sonnet 5.6 | Decides |
 |---|---|---|---|---|---|
@@ -82,29 +82,11 @@ The strongest model on the topic makes the final call. "Strongest" means the hig
 | `long` | very long material; add it as a second topic | 31 | 37 | 32 | Opus |
 | `equal` | nothing above fits | 33 | 33 | 33 | most votes |
 
-**Two topics:** list both, and the script blends them equally. **No fitting topic:** use `general`. **Predictions about markets or people:** no published test covers all three models, so use `equal` and say so. **Pure taste** (which look or wording someone likes): show the options and the votes, and let the person pick, whatever the script prints.
+**Two topics:** average their weights, then apply the 4-point rule to the averages. **No fitting topic:** use `general`. **Predictions about markets or people:** no published test covers all three models, so use `equal` and say so. **Pure taste** (which look or wording someone likes): show the options and the votes, and let the person pick.
 
-**How a weight is made:** each score becomes odds, which is score / (100 - score) for a percentage and 10^(rating / 400) for an Elo rating. The script averages the odds over the topic's benchmarks (geometric mean) and scales the three results to 100. Two limits keep thin evidence from deciding too much: percentages are held between 5 and 95, and a topic with fewer than three benchmarks counts each missing one as "no difference". A weight is a rule of thumb, not a chance of being right.
+**How a weight is made:** each benchmark score becomes odds, the odds are averaged over the topic's benchmarks, and the three results are scaled to 100. The exact steps are under "Refreshing the scores". A weight is a rule of thumb, not a chance of being right.
 
-Save the votes as JSON in the temporary folder and run the script on them, so that nothing is counted by hand:
-
-```
-python3 "${CLAUDE_SKILL_DIR}/scripts/weigh.py" votes.json
-```
-
-```json
-{"models": {"fable": "claude-fable-5-2", "opus": "claude-opus-5-6", "sonnet": "claude-sonnet-5-6"},
- "topics": ["code"],
- "labels": ["KEEP", "CHANGE", "REMOVE"],
- "votes": {"item 1": {"fable": ["KEEP", "high"], "opus": ["CHANGE", "low"], "sonnet": ["KEEP", "medium"]}},
- "item_topics": {"item 1": ["facts"]},
- "conflict": [],
- "final": {"item 1": {"fable": ["KEEP", "high"], "opus": ["KEEP", "medium"]}}}
-```
-
-`models` holds the exact IDs that ran. If a version or a topic has no scores, the script says so, and the person decides every split there. `item_topics` is optional, for items of another kind. `conflict` lists items from step 5 whose changes conflict. `final` holds the final calls from step 7, so leave it out on the first run. `decider` is optional and holds the person's own rule from step 1, such as `["opus"]`. For a ranking, set `labels` to `[]` and write each vote as `[score, confidence]`. Leave out a dropped vote. NEEDS FACT is always allowed.
-
-If the `scripts` folder is missing because only this file was installed, use the "Decides" column and the rules in step 7, and say in the report that the script wasn't available. For two topics, average their weights. If a model has another version than the table, the person decides every split.
+If any of the three versions has no scores for a topic, nobody is known to be strongest there, and the person decides every disagreement on it.
 
 **What the scores say about each auditor** (for the versions in the table):
 - Fable 5.2 knows the most facts but is the most likely to make one up when it doesn't know (39.6 on AA-Omniscience non-hallucination, against 63.9 and 61.1). Check its unsourced claims first.
@@ -113,7 +95,15 @@ If the `scripts` folder is missing because only this file was installed, use the
 
 ## 7. Get the final calls
 
-Items where all three agree are decided, unless a checked fact says otherwise or their changes conflict. For the rest, the script prints FINAL CALL NEEDED and the model or models to ask.
+Items where all three agree are decided, unless a checked fact says otherwise or their changes conflict. For every other item, take the first rule that fits:
+
+1. **A fact is missing** (a NEEDS FACT that you couldn't settle), or only one model gave a usable vote: the item stays OPEN.
+2. **The person has their own rule** about who decides: that model makes the final call.
+3. **Scores are missing** for one of the versions or for the topic: the person decides.
+4. **All three models are within 4 points:** two matching votes win, marked MAJORITY. Without two matching votes that agree on the change, the person decides.
+5. **Otherwise,** the strongest model makes the final call, or both of the two strongest do. If one of them has no usable vote on the item, only the other does. If neither has, the strongest of the models that voted does.
+
+Write the votes, the weights and the rule used for each item in a table in the temporary folder, so that you can check it against the auditors' answers before you go on.
 
 Start one fresh agent for each model named, with the same settings as in step 4, and give it all of its open items at once:
 
@@ -127,17 +117,23 @@ Don't tell it which answer came from its own model, or that it is the strongest.
 
 Check which model really ran, as in step 4. If it was another one, its call doesn't count. Then check any new claim that a final call rests on. If one is false, or if the call breaks a stated limit, tell that model and ask once more. If there is still no valid call, show both sides and leave the choice to the person.
 
-Add the calls to `final` in the JSON file and run the script again. It lists every decision:
+Then settle each item:
 
-- **FINAL CALL:** that is the decision, also when it goes against the other two. Mark those, and show the other side's best argument.
-- **PERSON DECIDES:** two equally strong models made different final calls, or scores are missing, or the votes split with no strongest model. Do the same when two final calls both say CHANGE but want conflicting changes. Show both sides, and say which option is easier to undo.
-- **MAJORITY:** no model is strongest on this topic, so most votes win.
-- **LOW CONFIDENCE:** the decision stands, but say that the deciding model was unsure.
-- **OPEN:** a fact is missing, or too few models voted.
+- **One final call, or two that agree:** that is the decision, marked FINAL CALL, also when it goes against the other votes. Mark those, and show the other side's best argument.
+- **Two final calls that differ,** or that both say CHANGE but want conflicting changes: the person decides.
+- **The final call needs a fact:** the item stays OPEN.
+- **Low confidence in the final call:** the decision stands, but say that the deciding model was unsure.
+
+When the person decides, show both sides, and say which option is easier to undo.
 
 **If a model is missing,** the strongest of those that answered makes the final call. With one answer there is no decision, only one model's opinion.
 
-**Rankings:** one rule covers the whole list. If all three put the items in the same order, that is the order. If not, the deciding model scores the whole list again after reading the three answers, and its scores set the order. With two deciding models, their average does. If no model is strongest, the plain average of the three does. The script marks an item PERSON DECIDES when the scores that count are 20 or more points apart, and leaves out items that wait for a fact.
+**Rankings:** one rule and one topic setting cover the whole list. Calculate averages with code, not in your head.
+
+- If no two auditors put any two items in opposite orders, sort by the average of the three scores, weighted by the topic weights.
+- If they do, the deciding model scores the whole list again after reading the three answers, and its scores set the order. With two deciding models, their average does.
+- If nobody is strongest, or scores are missing, sort by the plain average of the three.
+- When the scores that set an item's place are 20 or more points apart, the person decides its place. Items with equal scores share a place, and an item that waits for a fact gets none.
 
 Never change a verdict, or quietly swap in your own view. If you disagree with a decision, give the decision first, then your disagreement and your reason, labelled as yours.
 
@@ -168,11 +164,16 @@ So expect most of the value to come from separate answers, checked facts and vis
 
 Do this when the check in step 3 says OUT OF DATE. Finish it before you read any verdict, and never choose a benchmark because of who voted what.
 
-1. Open `scripts/scores.json` to see the benchmarks and sources for the topics this audit uses. Refresh those topics, or all of them if the person asks. `general` has no benchmarks of its own: it needs `facts`, `reasoning` and `business`.
+1. Open `scores.json` next to this file to see the benchmarks and sources for the topics this audit uses. If it is missing because only this file was installed, look for public tests that cover all three models and resemble the topic. Refresh those topics, or all of them if the person asks. `general` has no benchmarks of its own: it needs `facts`, `reasoning` and `business`.
 2. For each benchmark, look up all three models as they are now, as a percentage or Elo rating where higher is better, from the same source where you can and at the closest effort levels. The source links name the old versions. Try the same link with the new version number, and otherwise search for the benchmark's name with the new model names. A model that didn't change may have a newer score too.
 3. If a benchmark lacks a score for one of the three, drop it. If a topic is left with fewer than two, look for another public test that covers all three models and resembles the topic. Never estimate a score or carry one over from an older version.
-4. Write a new file in the same format in the temporary folder, with the new model IDs, today's date, and for each benchmark the pages you opened. Leave out topics you didn't refresh.
-5. Run the script with `--save new-scores.json`. It checks the file and keeps it in `~/.claude/triple-audit/scores.json`, so later audits on this computer use it and an update of the skill doesn't erase it. Topics without new scores are left to the person until someone refreshes them.
+4. Calculate the weights with code, not in your head:
+   - Turn each score into log odds: ln(s / (100 - s)) for a percentage, held between 5 and 95 first, and rating × ln(10) / 400 for an Elo rating.
+   - For each model, add up the topic's log odds and divide by the number of benchmarks, or by 3 if there are fewer than three. That way, thin evidence moves the weights less.
+   - `general` is the plain average of the results for `facts`, `reasoning` and `business`.
+   - Raise e to each model's result, and scale the three numbers so that they add up to 100. Compare the unrounded weights when you apply the 4-point rule.
+   - Test your calculation first: the bundled scores for `games` must give 34.1, 44.7 and 21.2, and those for `code` 31.1, 37.7 and 31.2.
+5. Save the scores in `~/.claude/triple-audit/scores.json`, in the same format as the bundled file, with the new model IDs, today's date, the pages you opened, and the weights of each topic. Later audits on this computer then use it, and an update of the skill doesn't erase it. If the file already has scores for the same three versions, keep its other topics. If it is for other versions, replace it. Topics without new scores are left to the person until someone refreshes them.
 6. In the report, list the new scores with their sources, because later audits will use them, and say which topics still have none.
 
 A new model often has few public scores in its first days, but the launch announcement usually has some. Use a score from there only if it covers all three current models, and say that the lab reported it. If there is nothing yet, the person decides every split, because nobody knows yet which model is strongest. The next audit tries again.
